@@ -15,6 +15,7 @@ RUN apt-get update && \
     # fonts-noto-cjk \
     # fonts-noto-cjk-extra \
     # fonts-noto-color-emoji \
+    # fonts-font-awesome \
     # # Copilot sandboxing
     bubblewrap \
     socat \
@@ -22,21 +23,29 @@ RUN apt-get update && \
     slirp4netns \
     iptables \
     uidmap \
+    # # [DOCX] Install imagemagick that allows png-jpg conversion
+    # # - Rotate image in-place: `mogrify -rotate 90 sancen-1-photo-4.png`
+    # imagemagick \
     # # PDF utilities
     ghostscript \
     # # git-crypt
     # git-crypt \
     # gnupg \
-    # # For Claude `docx` skill (okatsn/claude-skills)
+    # # [DOCX] For Claude `docx` skill (okatsn/claude-skills)
     # libreoffice \
     # # For PDF ingestion
     poppler-utils \
+    ## When npm is required:
+    # 1. For `npx degit`; it costs around 366 MB.
+    # 2. [DOCX] npm is required for `npm install -g docx` (docx skill: creating new Word documents)
+    # NOTE: Install nodejs with nodesource setup script in the previous [OJS] block automatically has npm installed. Enable both may result in conflicts.
+    # npm \
     # # Final clean
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/* \
     && fc-cache -f -v
 
-# # For pdf to docx converting skills
+# # [DOCX] For pdf to docx converting skills
 # RUN pip install pdf2docx
 
 
@@ -55,20 +64,9 @@ RUN apt-get update && \
 # # [OJS] Install Observable CLI globally
 # RUN npm install -g @observablehq/framework
 
-# # For Claude `docx` skill: install docx JS library for creating new Word documents
-# RUN apt-get update && apt-get install -y --no-install-recommends \
-#     ## Why npm is required:
-#     # 1. For `npx degit`; it costs around 366 MB.
-#     # 2. npm is required for `npm install -g docx` (docx skill: creating new Word documents)
-#     # NOTE: Install nodejs with nodesource setup script in the previous [OJS] block automatically has npm installed
-#     npm \
-#     # Install imagemagick that allows png-jpg conversion
-#     # - Rotate image in-place: `mogrify -rotate 90 sancen-1-photo-4.png`
-#     imagemagick \
-#     && rm -rf /var/lib/apt/lists/*
 
 # # Make globally installed npm packages resolvable via require()
-# ENV NODE_PATH=/usr/local/lib/node_modules
+# ENV NODE_PATH=/usr/lib/node_modules
 # # For docx skill
 # RUN npm install -g docx
 
