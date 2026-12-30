@@ -91,6 +91,19 @@ RUN apt-get update && \
 #     && rm -rv /tmp/temp123.zip
 
 
+# [DOCX] Map Traditional Chinese Word fonts to installed equivalents
+COPY <<EOF /etc/fonts/conf.d/65-zhtw-word.conf
+<?xml version="1.0"?>
+<!DOCTYPE fontconfig SYSTEM "fonts.dtd">
+<fontconfig>
+  <alias binding="same"><family>DFKai-SB</family><prefer><family>AR PL UKai TW</family></prefer></alias>
+  <alias binding="same"><family>標楷體</family><prefer><family>AR PL UKai TW</family></prefer></alias>
+  <alias binding="same"><family>PMingLiU</family><prefer><family>Noto Serif CJK TC</family></prefer></alias>
+  <alias binding="same"><family>新細明體</family><prefer><family>Noto Serif CJK TC</family></prefer></alias>
+</fontconfig>
+EOF
+
+
 # ## Install tectonic LaTeX engine (prebuilt static binary, v0.15.0)
 # # See https://github.com/tectonic-typesetting/tectonic/releases for latest version.
 # # Install tectonic if you need to compile docs to PDF using Documenter.jl (requires LaTeX utilities).
