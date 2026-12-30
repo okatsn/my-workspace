@@ -32,7 +32,17 @@ RUN apt-get update && \
     # git-crypt \
     # gnupg \
     # # [DOCX] For Claude `docx` skill (okatsn/claude-skills)
-    # libreoffice \
+    # NOTE: `libreoffice` may conflict to VSCode "LanguageTool Client" (Error -32603). In such case, install `libreoffice-writer-nogui` instead.
+    # # libreoffice \
+    # libreoffice-writer-nogui \
+    # # [DOCX] Required to repack edited documents
+    # zip \
+    # # [DOCX] soffice.py compiles a socket shim if AF_UNIX sockets are blocked (e.g., in a sandbox)
+    # gcc \
+    # libc6-dev \
+    # # [DOCX] Same metrics as Calibri and Cambria, for truer previews
+    # fonts-crosextra-carlito \
+    # fonts-crosextra-caladea \
     # # For PDF ingestion
     poppler-utils \
     ## When npm is required:
@@ -45,8 +55,8 @@ RUN apt-get update && \
     && rm -rf /var/lib/apt/lists/* \
     && fc-cache -f -v
 
-# # [DOCX] For pdf to docx converting skills
-# RUN pip install pdf2docx
+# # [DOCX] For pdf to docx converting skills; `lxml` and `defusedxml` are imported by the docx skill scripts
+# RUN pip install pdf2docx lxml defusedxml
 
 
 # # # [OJS] For Observable Framework (with `curl` and `ca-certificates` already available)
