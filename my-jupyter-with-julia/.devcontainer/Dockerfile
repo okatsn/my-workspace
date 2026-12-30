@@ -78,7 +78,7 @@ RUN apt-get update && \
 # # Make globally installed npm packages resolvable via require()
 # ENV NODE_PATH=/usr/lib/node_modules
 # # For docx skill
-# RUN npm install -g docx
+# RUN npm install -g docx@9.23.0
 
 
 # ## Install fonts that supports smcp
@@ -91,17 +91,21 @@ RUN apt-get update && \
 #     && rm -rv /tmp/temp123.zip
 
 
-# [DOCX] Map Traditional Chinese Word fonts to installed equivalents
-COPY <<EOF /etc/fonts/conf.d/65-zhtw-word.conf
-<?xml version="1.0"?>
-<!DOCTYPE fontconfig SYSTEM "fonts.dtd">
-<fontconfig>
-  <alias binding="same"><family>DFKai-SB</family><prefer><family>AR PL UKai TW</family></prefer></alias>
-  <alias binding="same"><family>標楷體</family><prefer><family>AR PL UKai TW</family></prefer></alias>
-  <alias binding="same"><family>PMingLiU</family><prefer><family>Noto Serif CJK TC</family></prefer></alias>
-  <alias binding="same"><family>新細明體</family><prefer><family>Noto Serif CJK TC</family></prefer></alias>
-</fontconfig>
-EOF
+# # [DOCX] Map Traditional Chinese Word fonts to installed equivalents
+# COPY <<EOF /etc/fonts/conf.d/65-zhtw-word.conf
+# <?xml version="1.0"?>
+# <!DOCTYPE fontconfig SYSTEM "fonts.dtd">
+# <fontconfig>
+#   <alias binding="same"><family>DFKai-SB</family><prefer><family>AR PL UKai TW</family></prefer></alias>
+#   <alias binding="same"><family>標楷體</family><prefer><family>AR PL UKai TW</family></prefer></alias>
+#   <alias binding="same"><family>PMingLiU</family><prefer><family>Noto Serif CJK TC</family></prefer></alias>
+#   <alias binding="same"><family>新細明體</family><prefer><family>Noto Serif CJK TC</family></prefer></alias>
+#   <alias binding="same"><family>MingLiU</family><prefer><family>Noto Serif CJK TC</family></prefer></alias>
+#   <alias binding="same"><family>細明體</family><prefer><family>Noto Serif CJK TC</family></prefer></alias>
+#   <alias binding="same"><family>Microsoft JhengHei</family><prefer><family>Noto Sans CJK TC</family></prefer></alias>
+#   <alias binding="same"><family>微軟正黑體</family><prefer><family>Noto Sans CJK TC</family></prefer></alias>
+# </fontconfig>
+# EOF
 
 
 # ## Install tectonic LaTeX engine (prebuilt static binary, v0.15.0)
