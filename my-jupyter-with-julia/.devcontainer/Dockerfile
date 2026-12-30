@@ -15,6 +15,7 @@ RUN apt-get update && \
     # fonts-noto-cjk \
     # fonts-noto-cjk-extra \
     # fonts-noto-color-emoji \
+    # fonts-font-awesome \
     # # Copilot sandboxing
     bubblewrap \
     socat \
@@ -22,22 +23,40 @@ RUN apt-get update && \
     slirp4netns \
     iptables \
     uidmap \
+    # # [DOCX] Install imagemagick that allows png-jpg conversion
+    # # - Rotate image in-place: `mogrify -rotate 90 sancen-1-photo-4.png`
+    # imagemagick \
     # # PDF utilities
     ghostscript \
     # # git-crypt
     # git-crypt \
     # gnupg \
-    # # For Claude `docx` skill (okatsn/claude-skills)
-    # libreoffice \
+    # # [DOCX] For Claude `docx` skill (okatsn/claude-skills)
+    # NOTE: `libreoffice` may conflict to VSCode "LanguageTool Client" (Error -32603). In such case, install `libreoffice-writer-nogui` instead.
+    # # libreoffice \
+    # libreoffice-writer-nogui \
+    # # [DOCX] Required to repack edited documents
+    # zip \
+    # # [DOCX] soffice.py compiles a socket shim if AF_UNIX sockets are blocked (e.g., in a sandbox)
+    # gcc \
+    # libc6-dev \
+    # # [DOCX] Same metrics as Calibri and Cambria, for truer previews
+    # fonts-crosextra-carlito \
+    # fonts-crosextra-caladea \
     # # For PDF ingestion
     poppler-utils \
+    ## When npm is required:
+    # 1. For `npx degit`; it costs around 366 MB.
+    # 2. [DOCX] npm is required for `npm install -g docx` (docx skill: creating new Word documents)
+    # NOTE: Install nodejs with nodesource setup script in the previous [OJS] block automatically has npm installed. Enable both may result in conflicts.
+    # npm \
     # # Final clean
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/* \
     && fc-cache -f -v
 
-# # For pdf to docx converting skills
-# RUN pip install pdf2docx
+# # [DOCX] For pdf to docx converting skills; `lxml` and `defusedxml` are imported by the docx skill scripts
+# RUN pip install pdf2docx lxml defusedxml
 
 
 # # # [OJS] For Observable Framework (with `curl` and `ca-certificates` already available)
@@ -55,22 +74,11 @@ RUN apt-get update && \
 # # [OJS] Install Observable CLI globally
 # RUN npm install -g @observablehq/framework
 
-# # For Claude `docx` skill: install docx JS library for creating new Word documents
-# RUN apt-get update && apt-get install -y --no-install-recommends \
-#     ## Why npm is required:
-#     # 1. For `npx degit`; it costs around 366 MB.
-#     # 2. npm is required for `npm install -g docx` (docx skill: creating new Word documents)
-#     # NOTE: Install nodejs with nodesource setup script in the previous [OJS] block automatically has npm installed
-#     npm \
-#     # Install imagemagick that allows png-jpg conversion
-#     # - Rotate image in-place: `mogrify -rotate 90 sancen-1-photo-4.png`
-#     imagemagick \
-#     && rm -rf /var/lib/apt/lists/*
 
 # # Make globally installed npm packages resolvable via require()
-# ENV NODE_PATH=/usr/local/lib/node_modules
+# ENV NODE_PATH=/usr/lib/node_modules
 # # For docx skill
-# RUN npm install -g docx
+# RUN npm install -g docx@9.23.0
 
 
 # ## Install fonts that supports smcp
@@ -81,6 +89,23 @@ RUN apt-get update && \
 #     && fc-cache -fv \
 #     && rm -rv /tmp/temp123 \
 #     && rm -rv /tmp/temp123.zip
+
+
+# # [DOCX] Map Traditional Chinese Word fonts to installed equivalents
+# COPY <<EOF /etc/fonts/conf.d/65-zhtw-word.conf
+# <?xml version="1.0"?>
+# <!DOCTYPE fontconfig SYSTEM "fonts.dtd">
+# <fontconfig>
+#   <alias binding="same"><family>DFKai-SB</family><prefer><family>AR PL UKai TW</family></prefer></alias>
+#   <alias binding="same"><family>標楷體</family><prefer><family>AR PL UKai TW</family></prefer></alias>
+#   <alias binding="same"><family>PMingLiU</family><prefer><family>Noto Serif CJK TC</family></prefer></alias>
+#   <alias binding="same"><family>新細明體</family><prefer><family>Noto Serif CJK TC</family></prefer></alias>
+#   <alias binding="same"><family>MingLiU</family><prefer><family>Noto Serif CJK TC</family></prefer></alias>
+#   <alias binding="same"><family>細明體</family><prefer><family>Noto Serif CJK TC</family></prefer></alias>
+#   <alias binding="same"><family>Microsoft JhengHei</family><prefer><family>Noto Sans CJK TC</family></prefer></alias>
+#   <alias binding="same"><family>微軟正黑體</family><prefer><family>Noto Sans CJK TC</family></prefer></alias>
+# </fontconfig>
+# EOF
 
 
 # ## Install tectonic LaTeX engine (prebuilt static binary, v0.15.0)
